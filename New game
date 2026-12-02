@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ludo 3D | باشگاه میمر ها</title>
+    <style>
+        :root {
+            --red: #ef4444;
+            --green: #22c55e;
+            --blue: #3b82f6;
+            --yellow: #eab308;
+            --bg: #050508;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            background: var(--bg);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.15), transparent 25%);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+            perspective: 1000px;
+        }
+
+        .header { margin-bottom: 20px; text-align: center; z-index: 10; }
+        .header h1 { font-size: 1.8rem; font-weight: 900; background: linear-gradient(to right, #60a5fa, #a78bfa, #f472b6); -webkit-background-clip: text; color: transparent; filter: drop-shadow(0 0 10px rgba(167, 139, 250, 0.4)); }
+
+        /* 🎲 صفحه بازی 3D */
+        .game-container {
+            position: relative;
+            width: 92vw;
+            max-width: 450px;
+            height: 92vw;
+            max-height: 450px;
+            background: rgba(10, 10, 15, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8), inset 0 0 0 2px rgba(255,255,255,0.05);
+            transform-style: preserve-3d;
+            transition: transform 0.1s;
+        }
+
+        /* گرید ۱۵ در ۱۵ */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(15, 1fr);
+            grid-template-rows: repeat(15, 1fr);
+            width: 100%;
+            height: 100%;
+            padding: 10px;
+            gap: 2px;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .cell {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 4px;
+            transition: 0.3s;
+        }
+
+        /* مسیرهای رنگی */
+        .cell.red { background: linear-gradient(135deg, rgba(239,68,68,0.4), rgba(239,68,68,0.1)); border: 1px solid rgba(239,68,68,0.3); box-shadow: inset 0 0 10px rgba(239,68,68,0.2); }
+        .cell.green { background: linear-gradient(135deg, rgba(34,197,94,0.4), rgba(34,197,94,0.1)); border: 1px solid rgba(34,197,94,0.3); box-shadow: inset 0 0 10px rgba(34,197,94,0.2); }
+        .cell.blue { background: linear-gradient(135deg, rgba(59,130,246,0.4), rgba(59,130,246,0.1)); border: 1px solid rgba(59,130,246,0.3); box-shadow: inset 0 0 10px rgba(59,130,246,0.2); }
+        .cell.yellow { background: linear-gradient(135deg, rgba(234,179,8,0.4), rgba(234,179,8,0.1)); border: 1px solid rgba(234,179,8,0.3); box-shadow: inset 0 0 10px rgba(234,179,8,0.2); }
+
+        /* پایگاه‌ها */
+        .base { position: absolute; width: 38%; height: 38%; border-radius: 20px; display: flex; justify-content: center; align-items: center; z-index: 5; backdrop-filter: blur(5px); }
+        .base-red { top: 10px; right: 10px; background: rgba(239,68,68,0.1); border: 2px solid rgba(239,68,68,0.5); box-shadow: inset 0 0 30px rgba(239,68,68,0.2); }
+        .base-green { top: 10px; left: 10px; background: rgba(34,197,94,0.1); border: 2px solid rgba(34,197,94,0.5); box-shadow: inset 0 0 30px rgba(34,197,94,0.2); }
+        .base-blue { bottom: 10px; right: 10px; background: rgba(59,130,246,0.1); border: 2px solid rgba(59,130,246,0.5); box-shadow: inset 0 0 30px rgba(59,130,246,0.2); }
+        .base-yellow { bottom: 10px; left: 10px; background: rgba(234,179,8,0.1); border: 2px solid rgba(234,179,8,0.5); box-shadow: inset 0 0 30px rgba(234,179,8,0.2); }
+
+        .base-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 15%; width: 70%; height: 70%; }
+        .slot { border-radius: 50%; background: rgba(0,0,0,0.4); display: flex; justify-content: center; align-items: center; box-shadow: inset 0 5px 10px rgba(0,0,0,0.5); }
+
+        /* 🎲 تاس سه بعدی */
+        .center-area {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 22%; height: 22%;
+            z-index: 20;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 600px;
+        }
+
+        .dice-container {
+            width: 60px; height: 60px;
+            position: relative;
+            transform-style: preserve-3d;
+            cursor: pointer;
+            transition: transform 0.5s ease-out;
+        }
+
+        .face {
+            position: absolute;
+            width: 100%; height: 100%;
+            background: rgba(255,255,255,0.9);
+            border-radius: 12px;
+            border: 2px solid #a78bfa;
+            box-shadow: 0 0 15px rgba(167, 139, 250, 0.8), inset 0 0 10px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #1e1b4b;
+        }
+
+        /* مختصات وجه‌های تاس */
+        .front  { transform: translateZ(30px); }
+        .back   { transform: rotateY(180deg) translateZ(30px); }
+        .right  { transform: rotateY(90deg) translateZ(30px); }
+        .left   { transform: rotateY(-90deg) translateZ(30px); }
+        .top    { transform: rotateX(90deg) translateZ(30px); }
+        .bottom { transform: rotateX(-90deg) translateZ(30px); }
+
+        /* مهره‌ها */
+        .token {
+            width: 70%; height: 70%;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.8);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.6), inset -3px -3px 10px rgba(0,0,0,0.3), inset 3px 3px 10px rgba(255,255,255,0.4);
+            position: absolute;
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .token.red { background: radial-gradient(circle at 30% 30%, #ff8a8a, #ef4444); }
+        .token.green { background: radial-gradient(circle at 30% 30%, #86efac, #22c55e); }
+        .token.blue { background: radial-gradient(circle at 30% 30%, #93c5fd, #3b82f6); }
+        .token.yellow { background: radial-gradient(circle at 30% 30%, #fde047, #eab308); }
+
+        /* افکت نور */
+        .glow { position: absolute; width: 100%; height: 100%; border-radius: 50%; pointer-events: none; opacity: 0; transition: 0.3s; box-shadow: 0 0 20px currentColor; }
+        .token:hover .glow { opacity: 1; }
+
+        /* متن راهنما */
+        .status-bar {
+            position: absolute;
+            bottom: -50px;
+            width: 100%;
+            text-align: center;
+            font-weight: bold;
+            color: #a78bfa;
+            font-size: 1.1rem;
+            text-shadow: 0 0 10px rgba(167,139,250,0.5);
+        }
+
+        /* افکت ذرات */
+        .particle {
+            position: absolute;
+            width: 5px; height: 5px;
+            background: #fff;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 1;
+            animation: fadeOut 1s ease-out forwards;
+        }
+
+        @keyframes fadeOut {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>LUDO 3D PRO</h1>
+    </div>
+
+    <div class="game-container" id="gameContainer">
+        <div class="board" id="board"></div>
+
+        <!-- پایگاه‌ها -->
+        <div class="base base-red">
+            <div class="base-slots">
+                <div class="slot" id="red-base-1"></div><div class="slot" id="red-base-2"></div>
+                <div class="slot" id="red-base-3"></div><div class="slot" id="red-base-4"></div>
+            </div>
+        </div>
+        <div class="base base-green">
+            <div class="base-slots">
+                <div class="slot" id="green-base-1"></div><div class="slot" id="green-base-2"></div>
+                <div class="slot" id="green-base-3"></div><div class="slot" id="green-base-4"></div>
+            </div>
+        </div>
+        <div class="base base-blue">
+            <div class="base-slots">
+                <div class="slot" id="blue-base-1"></div><div class="slot" id="blue-base-2"></div>
+                <div class="slot" id="blue-base-3"></div><div class="slot" id="blue-base-4"></div>
+            </div>
+        </div>
+        <div class="base base-yellow">
+            <div class="base-slots">
+                <div class="slot" id="yellow-base-1"></div><div class="slot" id="yellow-base-2"></div>
+                <div class="slot" id="yellow-base-3"></div><div class="slot" id="yellow-base-4"></div>
+            </div>
+        </div>
+
+        <!-- تاس سه بعدی -->
+        <div class="center-area">
+            <div class="dice-container" id="dice" onclick="rollDice3D()">
+                <div class="face front">1</div>
+                <div class="face back">6</div>
+                <div class="face right">3</div>
+                <div class="face left">4</div>
+                <div class="face top">5</div>
+                <div class="face bottom">2</div>
+            </div>
+        </div>
+
+        <div class="status-bar" id="status">برای پرتاب، روی تاس کلیک کن!</div>
+    </div>
+
+    <script>
+        // --- ۱. راه اندازی صفحه بازی ---
+        const board = document.getElementById('board');
+        const totalCells = 15 * 15;
+        
+        // ساخت خانه‌ها
+        for (let i = 0; i < totalCells; i++) {
+            let cell = document.createElement('div');
+            cell.classList.add('cell');
+            
+            // رنگ آمیزی مسیرهای منچ (شبیه سازی)
+            const row = Math.floor(i / 15);
+            const col = i % 15;
+            
+            // مسیرهای افقی و عمودی رنگی
+            if ((row === 6 || row === 8) && (col > 5 && col < 9)) cell.classList.add('red');
+            if ((row === 7) && (col > 5 && col < 9)) cell.classList.add('red');
+            
+            if ((col === 6 || col === 8) && (row > 5 && row < 9)) cell.classList.add('blue');
+            if ((col === 7) && (row > 5 && row < 9)) cell.classList.add('blue');
+
+            // مسیرهای سبز و زرد (سمت چپ و پایین)
+            if ((row > 5 && row < 9) && (col > 0 && col < 5)) cell.classList.add('green');
+            if ((row > 9 && row < 14) && (col > 5 && col < 9)) cell.classList.add('yellow');
+
+            board.appendChild(cell);
+        }
+
+        // --- ۲. منطق بازی و مهره‌ها ---
+        const dice = document.getElementById('dice');
+        const status = document.getElementById('status');
+        let isRolling = false;
+        let currentTurn = 'red'; // نوبت شروع: قرمز
+        let diceValue = 0;
+
+        // اضافه کردن مهره‌ها به پایگاه‌ها
+        const colors = ['red', 'green', 'blue', 'yellow'];
+        colors.forEach(color => {
+            for(let i=1; i<=4; i++) {
+                let slot = document.getElementById(`${color}-base-${i}`);
+                let token = document.createElement('div');
+                token.classList.add('token', color);
+                token.id = `${color}-token-${i}`;
+                token.innerHTML = '<div class="glow" style="color: var(--'+color+')"></div>';
+                slot.appendChild(token);
+            }
+        });
+
+        // --- ۳. صداگذاری (Web Audio API) ---
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioContext();
+        
+        function playSound(freq, type, duration) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        // --- ۴. منطق پرتاب تاس سه بعدی ---
+        function rollDice3D() {
+            if (isRolling) return;
+            isRolling = true;
+            playSound(400, 'sine', 0.1);
+
+            // ایجاد افکت ذرات هنگام پرتاب
+            createParticles(window.innerWidth / 2, window.innerHeight / 2, 20);
+
+            // چرخش‌های تصادفی برای هر بار پرتاب (ظاهر سه بعدی)
+            let randomX = Math.floor(Math.random() * 4 + 3) * 90;
+            let randomY = Math.floor(Math.random() * 4 + 3) * 90;
+            
+            dice.style.transform = `rotateX(${randomX}deg) rotateY(${randomY}deg)`;
+
+            // بعد از تموم شدن انیمیشن چرخش، یک عدد تصادفی تولید میکنیم
+            setTimeout(() => {
+                diceValue = Math.floor(Math.random() * 6) + 1;
+                
+                // نمایش عدد روی تاس (برای زیبایی، کلاس‌ها رو تغییر میدیم)
+                let finalX = 0, finalY = 0;
+                if(diceValue === 1) { finalX = 0; finalY = 0; }
+                else if(diceValue === 6) { finalX = 0; finalY = 180; }
+                else if(diceValue === 3) { finalX = 0; finalY = -90; }
+                else if(diceValue === 4) { finalX = 0; finalY = 90; }
+                else if(diceValue === 5) { finalX = -90; finalY = 0; }
+                else if(diceValue === 2) { finalX = 90; finalY = 0; }
+
+                dice.style.transform = `rotateX(${finalX}deg) rotateY(${finalY}deg)`;
+                
+                playSound(600, 'square', 0.15); // صدای برخورد تاس
+                status.innerText = `عدد ${diceValue} آمد! نوبت: ${getTurnName(currentTurn)}`;
+                
+                // فراخوانی حرکت
+                handleMove(diceValue);
+                
+                isRolling = false;
+            }, 600); // زمان انیمیشن
+        }
+
+        function getTurnName(color) {
+            const names = { red: 'قرمز 🔴', green: 'سبز 🟢', blue: 'آبی 🔵', yellow: 'زرد 🟡' };
+            return names[color];
+        }
+
+        // --- ۵. منطق حرکت (دمو) ---
+        function handleMove(value) {
+            // برای اینکه کد سنگین نشه، فقط مهره‌های پایگاه رو بیرون میاریم
+            if (value === 6) {
+                let baseToken = document.querySelector(`#${currentTurn}-base-1 .token`);
+                if (baseToken) {
+                    // اگه مهره تو پایگاه بود، میذاریمش تو مسیر (شبیه سازی)
+                    status.innerText = `مهره ${getTurnName(currentTurn)} وارد زمین شد!`;
+                    playSound(800, 'triangle', 0.2);
+                    
+                    // افکت ذرات
+                    let rect = baseToken.getBoundingClientRect();
+                    createParticles(rect.left + rect.width/2, rect.top + rect.height/2, 10);
+
+                    // انتقال توهمی به وسط (برای دمو)
+                    baseToken.style.position = 'fixed';
+                    baseToken.style.top = '50%';
+                    baseToken.style.left = '50%';
+                    baseToken.style.transform = 'translate(-50%, -50%) scale(1.5)';
+                    baseToken.style.zIndex = '100';
+                    
+                    // بعد از مدتی حذف میشه تا ظاهر تمیز بمونه
+                    setTimeout(() => { baseToken.style.display = 'none'; }, 1000);
+                } else {
+                     status.innerText = `تاس ۶! دوباره پرتاب کن.`;
+                }
+            } else {
+                status.innerText = `تاس ${value}! (نیاز به ۶ برای خروج مهره)`;
+            }
+
+            // تغییر نوبت
+            setTimeout(() => {
+                currentTurn = colors[(colors.indexOf(currentTurn) + 1) % 4];
+                status.innerText = `نوبت: ${getTurnName(currentTurn)}`;
+            }, 1500);
+        }
+
+        // --- ۶. افکت ذرات ---
+        function createParticles(x, y, count) {
+            for (let i = 0; i < count; i++) {
+                let p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = x + 'px';
+                p.style.top = y + 'px';
+                
+                // جهت‌های تصادفی
+                let angle = Math.random() * Math.PI * 2;
+                let dist = Math.random() * 50 + 20;
+                p.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+                p.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+                
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 1000);
+            }
+        }
+
+    </script>
+</body>
+</html>
