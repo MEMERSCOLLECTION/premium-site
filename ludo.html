@@ -3,25 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Ludo 3D | باشگاه میمر ها</title>
+    <title>Ludo 3D PRO | باشگاه میمر ها</title>
     <style>
         :root {
+            --bg: #050510;
+            --board-bg: rgba(15, 23, 42, 0.8);
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.15);
             --red: #ef4444;
             --green: #22c55e;
             --blue: #3b82f6;
             --yellow: #eab308;
-            --bg: #050508;
-            --glass: rgba(255, 255, 255, 0.05);
-            --border: rgba(255, 255, 255, 0.1);
         }
-        
+
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; -webkit-tap-highlight-color: transparent; }
-        
+
         body {
             background: var(--bg);
             background-image: 
-                radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.15), transparent 25%),
-                radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.15), transparent 25%);
+                radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.15), transparent 40%),
+                radial-gradient(circle at 0% 100%, rgba(59, 130, 246, 0.15), transparent 40%);
             color: #fff;
             display: flex;
             flex-direction: column;
@@ -29,81 +30,88 @@
             justify-content: center;
             min-height: 100vh;
             overflow: hidden;
-            perspective: 1000px;
         }
 
-        .header { margin-bottom: 20px; text-align: center; z-index: 10; }
-        .header h1 { font-size: 1.8rem; font-weight: 900; background: linear-gradient(to right, #60a5fa, #a78bfa, #f472b6); -webkit-background-clip: text; color: transparent; filter: drop-shadow(0 0 10px rgba(167, 139, 250, 0.4)); }
+        .header { margin-bottom: 10px; text-align: center; z-index: 10; }
+        .header h1 { font-size: 1.5rem; font-weight: 900; background: linear-gradient(to right, #60a5fa, #a78bfa); -webkit-background-clip: text; color: transparent; filter: drop-shadow(0 0 10px rgba(167, 139, 250, 0.4)); }
 
-        .game-container {
+        /* 🎲 صفحه بازی */
+        .board-wrapper {
             position: relative;
-            width: 92vw;
-            max-width: 450px;
-            height: 92vw;
-            max-height: 450px;
-            background: rgba(10, 10, 15, 0.6);
+            width: 96vw;
+            max-width: 500px;
+            height: 96vw;
+            max-height: 500px;
+            background: var(--board-bg);
             backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 2px solid var(--border);
             border-radius: 24px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.8), inset 0 0 0 2px rgba(255,255,255,0.05);
-            transform-style: preserve-3d;
-            transition: transform 0.1s;
-        }
-
-        .board {
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8), inset 0 0 30px rgba(0,0,0,0.5);
+            padding: 10px;
             display: grid;
             grid-template-columns: repeat(15, 1fr);
             grid-template-rows: repeat(15, 1fr);
-            width: 100%;
-            height: 100%;
-            padding: 10px;
             gap: 2px;
-            border-radius: 20px;
-            overflow: hidden;
+            perspective: 1000px;
         }
 
-        .cell { background: rgba(255, 255, 255, 0.02); border-radius: 4px; transition: 0.3s; }
-        .cell.red { background: linear-gradient(135deg, rgba(239,68,68,0.4), rgba(239,68,68,0.1)); border: 1px solid rgba(239,68,68,0.3); box-shadow: inset 0 0 10px rgba(239,68,68,0.2); }
-        .cell.green { background: linear-gradient(135deg, rgba(34,197,94,0.4), rgba(34,197,94,0.1)); border: 1px solid rgba(34,197,94,0.3); box-shadow: inset 0 0 10px rgba(34,197,94,0.2); }
-        .cell.blue { background: linear-gradient(135deg, rgba(59,130,246,0.4), rgba(59,130,246,0.1)); border: 1px solid rgba(59,130,246,0.3); box-shadow: inset 0 0 10px rgba(59,130,246,0.2); }
-        .cell.yellow { background: linear-gradient(135deg, rgba(234,179,8,0.4), rgba(234,179,8,0.1)); border: 1px solid rgba(234,179,8,0.3); box-shadow: inset 0 0 10px rgba(234,179,8,0.2); }
+        .cell {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 4px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s;
+        }
 
-        .base { position: absolute; width: 38%; height: 38%; border-radius: 20px; display: flex; justify-content: center; align-items: center; z-index: 5; backdrop-filter: blur(5px); }
-        .base-red { top: 10px; right: 10px; background: rgba(239,68,68,0.1); border: 2px solid rgba(239,68,68,0.5); box-shadow: inset 0 0 30px rgba(239,68,68,0.2); }
-        .base-green { top: 10px; left: 10px; background: rgba(34,197,94,0.1); border: 2px solid rgba(34,197,94,0.5); box-shadow: inset 0 0 30px rgba(34,197,94,0.2); }
-        .base-blue { bottom: 10px; right: 10px; background: rgba(59,130,246,0.1); border: 2px solid rgba(59,130,246,0.5); box-shadow: inset 0 0 30px rgba(59,130,246,0.2); }
-        .base-yellow { bottom: 10px; left: 10px; background: rgba(234,179,8,0.1); border: 2px solid rgba(234,179,8,0.5); box-shadow: inset 0 0 30px rgba(234,179,8,0.2); }
+        /* مسیرها */
+        .path-red { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.4); }
+        .path-green { background: rgba(34, 197, 94, 0.2); border: 1px solid rgba(34, 197, 94, 0.4); }
+        .path-blue { background: rgba(59, 130, 246, 0.2); border: 1px solid rgba(59, 130, 246, 0.4); }
+        .path-yellow { background: rgba(234, 179, 8, 0.2); border: 1px solid rgba(234, 179, 8, 0.4); }
+
+        /* پایگاه‌ها */
+        .base { position: absolute; width: 35%; height: 35%; border-radius: 16px; display: flex; justify-content: center; align-items: center; z-index: 5; backdrop-filter: blur(10px); }
+        .base-red { top: 12px; right: 12px; background: rgba(239,68,68,0.15); border: 2px solid rgba(239,68,68,0.6); box-shadow: inset 0 0 20px rgba(239,68,68,0.3); }
+        .base-green { top: 12px; left: 12px; background: rgba(34,197,94,0.15); border: 2px solid rgba(34,197,94,0.6); box-shadow: inset 0 0 20px rgba(34,197,94,0.3); }
+        .base-blue { bottom: 12px; right: 12px; background: rgba(59,130,246,0.15); border: 2px solid rgba(59,130,246,0.6); box-shadow: inset 0 0 20px rgba(59,130,246,0.3); }
+        .base-yellow { bottom: 12px; left: 12px; background: rgba(234,179,8,0.15); border: 2px solid rgba(234,179,8,0.6); box-shadow: inset 0 0 20px rgba(234,179,8,0.3); }
 
         .base-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 15%; width: 70%; height: 70%; }
-        .slot { border-radius: 50%; background: rgba(0,0,0,0.4); display: flex; justify-content: center; align-items: center; box-shadow: inset 0 5px 10px rgba(0,0,0,0.5); }
+        .slot { border-radius: 50%; background: rgba(0,0,0,0.4); display: flex; justify-content: center; align-items: center; border: 2px dashed rgba(255,255,255,0.2); }
 
+        /* تاس */
         .center-area {
             position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            width: 22%; height: 22%; z-index: 20; display: flex; justify-content: center; align-items: center; perspective: 600px;
+            width: 20%; height: 20%; z-index: 20; display: flex; justify-content: center; align-items: center; perspective: 600px;
         }
 
         .dice-container {
-            width: 60px; height: 60px; position: relative; transform-style: preserve-3d;
-            cursor: pointer; transition: transform 0.5s ease-out;
+            width: 100%; height: 100%; max-width: 70px; max-height: 70px; position: relative; transform-style: preserve-3d;
+            cursor: pointer; transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
         }
 
         .face {
-            position: absolute; width: 100%; height: 100%; background: rgba(255,255,255,0.9);
-            border-radius: 12px; border: 2px solid #a78bfa; box-shadow: 0 0 15px rgba(167, 139, 250, 0.8), inset 0 0 10px rgba(0,0,0,0.2);
-            display: flex; justify-content: center; align-items: center; font-size: 2rem; font-weight: bold; color: #1e1b4b;
+            position: absolute; width: 100%; height: 100%; background: rgba(255,255,255,0.95);
+            border-radius: 12px; border: 2px solid #a78bfa; box-shadow: 0 0 15px rgba(167, 139, 250, 0.8);
+            display: flex; justify-content: center; align-items: center; font-size: 1.8rem; font-weight: bold; color: #1e1b4b;
         }
 
-        .front  { transform: translateZ(30px); }
-        .back   { transform: rotateY(180deg) translateZ(30px); }
-        .right  { transform: rotateY(90deg) translateZ(30px); }
-        .left   { transform: rotateY(-90deg) translateZ(30px); }
-        .top    { transform: rotateX(90deg) translateZ(30px); }
-        .bottom { transform: rotateX(-90deg) translateZ(30px); }
+        .front  { transform: translateZ(35px); }
+        .back   { transform: rotateY(180deg) translateZ(35px); }
+        .right  { transform: rotateY(90deg) translateZ(35px); }
+        .left   { transform: rotateY(-90deg) translateZ(35px); }
+        .top    { transform: rotateX(90deg) translateZ(35px); }
+        .bottom { transform: rotateX(-90deg) translateZ(35px); }
 
+        /* مهره‌ها */
         .token {
-            width: 70%; height: 70%; border-radius: 50%; border: 2px solid rgba(255,255,255,0.8);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.6), inset -3px -3px 10px rgba(0,0,0,0.3), inset 3px 3px 10px rgba(255,255,255,0.4);
-            position: absolute; transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1); z-index: 10; cursor: pointer;
+            width: 90%; height: 90%; border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.9);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.8), inset -2px -2px 5px rgba(0,0,0,0.4), inset 2px 2px 5px rgba(255,255,255,0.5);
+            position: absolute; z-index: 10; cursor: pointer;
+            transition: all 0.3s ease-out; /* حرکت نرم */
         }
 
         .token.red { background: radial-gradient(circle at 30% 30%, #ff8a8a, #ef4444); }
@@ -111,23 +119,15 @@
         .token.blue { background: radial-gradient(circle at 30% 30%, #93c5fd, #3b82f6); }
         .token.yellow { background: radial-gradient(circle at 30% 30%, #fde047, #eab308); }
 
-        .glow { position: absolute; width: 100%; height: 100%; border-radius: 50%; pointer-events: none; opacity: 0; transition: 0.3s; box-shadow: 0 0 20px currentColor; }
-        .token:hover .glow { opacity: 1; }
+        .token.active { transform: scale(1.2); box-shadow: 0 0 20px #fff; z-index: 15; }
 
+        /* وضعیت و متن */
         .status-bar {
-            position: absolute; bottom: -50px; width: 100%; text-align: center; font-weight: bold;
-            color: #a78bfa; font-size: 1.1rem; text-shadow: 0 0 10px rgba(167,139,250,0.5);
+            margin-top: 20px; padding: 12px 24px; background: var(--glass); border-radius: 12px;
+            font-weight: bold; color: #a78bfa; font-size: 1rem; border: 1px solid var(--border);
+            box-shadow: 0 0 15px rgba(0,0,0,0.5); text-align: center;
         }
 
-        .particle {
-            position: absolute; width: 5px; height: 5px; background: #fff; border-radius: 50%;
-            pointer-events: none; opacity: 1; animation: fadeOut 1s ease-out forwards;
-        }
-
-        @keyframes fadeOut {
-            0% { transform: translate(0, 0) scale(1); opacity: 1; }
-            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
-        }
     </style>
 </head>
 <body>
@@ -136,147 +136,222 @@
         <h1>LUDO 3D PRO</h1>
     </div>
 
-    <div class="game-container" id="gameContainer">
-        <div class="board" id="board"></div>
-
-        <div class="base base-red"><div class="base-slots"><div class="slot" id="red-base-1"></div><div class="slot" id="red-base-2"></div><div class="slot" id="red-base-3"></div><div class="slot" id="red-base-4"></div></div></div>
-        <div class="base base-green"><div class="base-slots"><div class="slot" id="green-base-1"></div><div class="slot" id="green-base-2"></div><div class="slot" id="green-base-3"></div><div class="slot" id="green-base-4"></div></div></div>
-        <div class="base base-blue"><div class="base-slots"><div class="slot" id="blue-base-1"></div><div class="slot" id="blue-base-2"></div><div class="slot" id="blue-base-3"></div><div class="slot" id="blue-base-4"></div></div></div>
-        <div class="base base-yellow"><div class="base-slots"><div class="slot" id="yellow-base-1"></div><div class="slot" id="yellow-base-2"></div><div class="slot" id="yellow-base-3"></div><div class="slot" id="yellow-base-4"></div></div></div>
+    <div class="board-wrapper" id="board">
+        <div class="base base-red"><div class="base-slots" id="base-red"></div></div>
+        <div class="base base-green"><div class="base-slots" id="base-green"></div></div>
+        <div class="base base-blue"><div class="base-slots" id="base-blue"></div></div>
+        <div class="base base-yellow"><div class="base-slots" id="base-yellow"></div></div>
 
         <div class="center-area">
-            <div class="dice-container" id="dice" onclick="rollDice3D()">
-                <div class="face front">1</div><div class="face back">6</div><div class="face right">3</div>
-                <div class="face left">4</div><div class="face top">5</div><div class="face bottom">2</div>
+            <div class="dice-container" id="dice" onclick="rollDice()">
+                <div class="face front">1</div>
+                <div class="face back">6</div>
+                <div class="face right">3</div>
+                <div class="face left">4</div>
+                <div class="face top">5</div>
+                <div class="face bottom">2</div>
             </div>
         </div>
-
-        <div class="status-bar" id="status">برای پرتاب، روی تاس کلیک کن!</div>
     </div>
 
+    <div class="status-bar" id="status">برای شروع، روی تاس کلیک کن!</div>
+
     <script>
+        // --- ۱. راه اندازی گرید ۱۵ در ۱۵ ---
         const board = document.getElementById('board');
-        const totalCells = 15 * 15;
-        for (let i = 0; i < totalCells; i++) {
-            let cell = document.createElement('div');
-            cell.classList.add('cell');
-            const row = Math.floor(i / 15);
-            const col = i % 15;
-            if ((row === 6 || row === 8) && (col > 5 && col < 9)) cell.classList.add('red');
-            if ((row === 7) && (col > 5 && col < 9)) cell.classList.add('red');
-            if ((col === 6 || col === 8) && (row > 5 && row < 9)) cell.classList.add('blue');
-            if ((col === 7) && (row > 5 && row < 9)) cell.classList.add('blue');
-            if ((row > 5 && row < 9) && (col > 0 && col < 5)) cell.classList.add('green');
-            if ((row > 9 && row < 14) && (col > 5 && col < 9)) cell.classList.add('yellow');
-            board.appendChild(cell);
+        const grid = [];
+        for (let r = 0; r < 15; r++) {
+            grid[r] = [];
+            for (let c = 0; c < 15; c++) {
+                let cell = document.createElement('div');
+                cell.classList.add('cell');
+                cell.id = `cell-${r}-${c}`;
+                board.appendChild(cell);
+                grid[r][c] = cell;
+            }
         }
 
-        const dice = document.getElementById('dice');
-        const status = document.getElementById('status');
-        let isRolling = false;
-        let currentTurn = 'red';
-        let diceValue = 0;
-        const colors = ['red', 'green', 'blue', 'yellow'];
+        // --- ۲. تعریف مسیر حرکت (۵۲ قدم) ---
+        const path = [
+            {r:6, c:1}, {r:6, c:2}, {r:6, c:3}, {r:6, c:4}, {r:6, c:5},
+            {r:5, c:6}, {r:4, c:6}, {r:3, c:6}, {r:2, c:6}, {r:1, c:6},
+            {r:0, c:6}, {r:0, c:7}, {r:0, c:8},
+            {r:1, c:8}, {r:2, c:8}, {r:3, c:8}, {r:4, c:8}, {r:5, c:8},
+            {r:6, c:9}, {r:6, c:10}, {r:6, c:11}, {r:6, c:12}, {r:6, c:13}, {r:6, c:14},
+            {r:7, c:14}, {r:8, c:14},
+            {r:8, c:13}, {r:8, c:12}, {r:8, c:11}, {r:8, c:10}, {r:8, c:9},
+            {r:9, c:8}, {r:10, c:8}, {r:11, c:8}, {r:12, c:8}, {r:13, c:8}, {r:14, c:8},
+            {r:14, c:7}, {r:14, c:6},
+            {r:13, c:6}, {r:12, c:6}, {r:11, c:6}, {r:10, c:6}, {r:9, c:6},
+            {r:8, c:5}, {r:8, c:4}, {r:8, c:3}, {r:8, c:2}, {r:8, c:1}, {r:8, c:0},
+            {r:7, c:0}, {r:6, c:0}
+        ];
 
-        colors.forEach(color => {
-            for(let i=1; i<=4; i++) {
-                let slot = document.getElementById(`${color}-base-${i}`);
-                let token = document.createElement('div');
-                token.classList.add('token', color);
-                token.id = `${color}-token-${i}`;
-                token.innerHTML = '<div class="glow" style="color: var(--'+color+')"></div>';
-                slot.appendChild(token);
-            }
+        // رنگ آمیزی مسیر
+        path.forEach(p => {
+            grid[p.r][p.c].style.background = 'rgba(255,255,255,0.08)';
+            grid[p.r][p.c].style.border = '1px solid rgba(255,255,255,0.2)';
         });
 
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        const audioCtx = new AudioContext();
-        function playSound(freq, type, duration) {
+        // رنگ آمیزی خانه‌های شروع
+        grid[6][1].style.background = 'rgba(239, 68, 68, 0.5)'; // شروع قرمز
+        grid[1][8].style.background = 'rgba(34, 197, 94, 0.5)'; // شروع سبز
+        grid[8][13].style.background = 'rgba(59, 130, 246, 0.5)'; // شروع آبی
+        grid[13][6].style.background = 'rgba(234, 179, 8, 0.5)'; // شروع زرد
+
+        // مسیرهای خونه (Home)
+        for(let c=1; c<=5; c++) { grid[7][c].classList.add('path-red'); }
+        for(let r=1; r<=5; r++) { grid[r][7].classList.add('path-green'); }
+        for(let c=9; c<=13; c++) { grid[7][c].classList.add('path-blue'); }
+        for(let r=9; r<=13; r++) { grid[r][7].classList.add('path-yellow'); }
+
+
+        // --- ۳. منطق بازی ---
+        const status = document.getElementById('status');
+        const dice = document.getElementById('dice');
+        let isRolling = false;
+        let currentDice = 0;
+        
+        // تعریف مهره‌ها
+        let redTokens = [];
+        const colors = ['red'];
+        
+        // ساخت مهره‌های قرمز
+        const redBase = document.getElementById('base-red');
+        for (let i = 0; i < 4; i++) {
+            let slot = document.createElement('div');
+            slot.classList.add('slot');
+            let token = document.createElement('div');
+            token.classList.add('token', 'red');
+            token.id = `red-token-${i}`;
+            token.dataset.state = 'base'; // در پایگاه
+            token.dataset.pos = -1; // موقعیت در مسیر (منفی یعنی تو پایگاه)
+            
+            // کلیک برای حرکت
+            token.addEventListener('click', () => handleTokenClick(token));
+            
+            slot.appendChild(token);
+            redBase.appendChild(slot);
+            redTokens.push(token);
+        }
+
+        // --- ۴. تاس و صدا ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(freq, type) {
             if (audioCtx.state === 'suspended') audioCtx.resume();
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
             osc.type = type;
             osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
             gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+            gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.2);
             osc.connect(gain);
             gain.connect(audioCtx.destination);
             osc.start();
-            osc.stop(audioCtx.currentTime + duration);
+            osc.stop(audioCtx.currentTime + 0.2);
         }
 
-        function rollDice3D() {
+        function rollDice() {
             if (isRolling) return;
             isRolling = true;
-            playSound(400, 'sine', 0.1);
-            createParticles(window.innerWidth / 2, window.innerHeight / 2, 20);
+            playSound(400, 'sine');
 
+            // انیمیشن چرخش
             let randomX = Math.floor(Math.random() * 4 + 3) * 90;
             let randomY = Math.floor(Math.random() * 4 + 3) * 90;
             dice.style.transform = `rotateX(${randomX}deg) rotateY(${randomY}deg)`;
 
             setTimeout(() => {
-                diceValue = Math.floor(Math.random() * 6) + 1;
+                currentDice = Math.floor(Math.random() * 6) + 1;
+                
+                // تنظیم چرخش نهایی
                 let finalX = 0, finalY = 0;
-                if(diceValue === 1) { finalX = 0; finalY = 0; }
-                else if(diceValue === 6) { finalX = 0; finalY = 180; }
-                else if(diceValue === 3) { finalX = 0; finalY = -90; }
-                else if(diceValue === 4) { finalX = 0; finalY = 90; }
-                else if(diceValue === 5) { finalX = -90; finalY = 0; }
-                else if(diceValue === 2) { finalX = 90; finalY = 0; }
+                if(currentDice === 1) { finalX = 0; finalY = 0; }
+                else if(currentDice === 6) { finalX = 0; finalY = 180; }
+                else if(currentDice === 3) { finalX = 0; finalY = -90; }
+                else if(currentDice === 4) { finalX = 0; finalY = 90; }
+                else if(currentDice === 5) { finalX = -90; finalY = 0; }
+                else if(currentDice === 2) { finalX = 90; finalY = 0; }
+                
                 dice.style.transform = `rotateX(${finalX}deg) rotateY(${finalY}deg)`;
-                playSound(600, 'square', 0.15);
-                status.innerText = `عدد ${diceValue} آمد! نوبت: ${getTurnName(currentTurn)}`;
-                handleMove(diceValue);
+                playSound(600, 'square');
+                
+                status.innerText = `تاس ${currentDice} آمد! ${currentDice === 6 ? 'یک مهره را انتخاب کن.' : ''}`;
+                
+                // فعال کردن مهره‌های پایگاه اگر ۶ آمده باشد
+                if (currentDice === 6) {
+                    redTokens.forEach(t => {
+                        if (t.dataset.state === 'base') {
+                            t.classList.add('active');
+                        }
+                    });
+                } else {
+                    // باید یک مهره در مسیر انتخاب شود
+                    status.innerText += ' یک مهره در زمین را انتخاب کن.';
+                }
+
                 isRolling = false;
             }, 600);
         }
 
-        function getTurnName(color) {
-            const names = { red: 'قرمز 🔴', green: 'سبز 🟢', blue: 'آبی 🔵', yellow: 'زرد 🟡' };
-            return names[color];
-        }
+        // --- ۵. حرکت مهره ---
+        function handleTokenClick(token) {
+            if (isRolling || currentDice === 0) return;
 
-        function handleMove(value) {
-            if (value === 6) {
-                let baseToken = document.querySelector(`#${currentTurn}-base-1 .token`);
-                if (baseToken) {
-                    status.innerText = `مهره ${getTurnName(currentTurn)} وارد زمین شد!`;
-                    playSound(800, 'triangle', 0.2);
-                    let rect = baseToken.getBoundingClientRect();
-                    createParticles(rect.left + rect.width/2, rect.top + rect.height/2, 10);
-                    baseToken.style.position = 'fixed';
-                    baseToken.style.top = '50%';
-                    baseToken.style.left = '50%';
-                    baseToken.style.transform = 'translate(-50%, -50%) scale(1.5)';
-                    baseToken.style.zIndex = '100';
-                    setTimeout(() => { baseToken.style.display = 'none'; }, 1000);
-                } else {
-                     status.innerText = `تاس ۶! دوباره پرتاب کن.`;
+            // اگر مهره در پایگاه است و تاس ۶ است
+            if (token.dataset.state === 'base' && currentDice === 6) {
+                token.dataset.state = 'board';
+                token.dataset.pos = 0; // شروع از اولین خانه
+                
+                // انتقال DOM به خانه اول
+                let startPos = path[0];
+                grid[startPos.r][startPos.c].appendChild(token);
+                token.classList.remove('active');
+                
+                playSound(800, 'triangle');
+                status.innerText = `مهره وارد زمین شد!`;
+                currentDice = 0; // نوبت تمام شد
+                return;
+            }
+
+            // اگر مهره در زمین است
+            if (token.dataset.state === 'board' && currentDice > 0) {
+                let currentPos = parseInt(token.dataset.pos);
+                let newPos = currentPos + currentDice;
+                
+                // جلوگیری از رد شدن از خانه آخر
+                if (newPos > 51) newPos = 51;
+
+                // انیمیشن حرکت قدم به قدم
+                token.style.transition = 'none'; // غیرفعال کردن موقت
+                let step = currentPos;
+                
+                function moveStep() {
+                    if (step >= newPos) {
+                        token.dataset.pos = newPos;
+                        playSound(500, 'sine');
+                        currentDice = 0; // نوبت تمام شد
+                        
+                        if (newPos === 51) {
+                            status.innerText = `🎉 مهره به خانه رسید!`;
+                        } else {
+                            status.innerText = `حرکت انجام شد. تاس بریز!`;
+                        }
+                        return;
+                    }
+                    
+                    step++;
+                    let p = path[step];
+                    grid[p.r][p.c].appendChild(token);
+                    playSound(300 + (step * 10), 'sine'); // صدای حرکت
+                    
+                    setTimeout(moveStep, 250); // سرعت حرکت
                 }
-            } else {
-                status.innerText = `تاس ${value}! (نیاز به ۶ برای خروج مهره)`;
+                
+                moveStep();
             }
-            setTimeout(() => {
-                currentTurn = colors[(colors.indexOf(currentTurn) + 1) % 4];
-                status.innerText = `نوبت: ${getTurnName(currentTurn)}`;
-            }, 1500);
         }
 
-        function createParticles(x, y, count) {
-            for (let i = 0; i < count; i++) {
-                let p = document.createElement('div');
-                p.className = 'particle';
-                p.style.left = x + 'px';
-                p.style.top = y + 'px';
-                let angle = Math.random() * Math.PI * 2;
-                let dist = Math.random() * 50 + 20;
-                p.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
-                p.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
-                document.body.appendChild(p);
-                setTimeout(() => p.remove(), 1000);
-            }
-        }
     </script>
 </body>
 </html>
