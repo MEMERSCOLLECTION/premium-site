@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مصورسازی دقت عدد پی | باشگاه میمر ها</title>
+    <style>
+        :root {
+            --bg: #050510;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+            --primary: #8b5cf6;
+            --secondary: #3b82f6;
+            --text: #f8fafc;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background: var(--bg);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.15), transparent 25%);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .header { margin-bottom: 10px; text-align: center; z-index: 10; }
+        .header h1 { 
+            font-size: 1.6rem; font-weight: 900; 
+            background: linear-gradient(to right, #60a5fa, #a78bfa, #f472b6); 
+            -webkit-background-clip: text; color: transparent; 
+            filter: drop-shadow(0 0 10px rgba(167, 139, 250, 0.4)); 
+        }
+        .header p { color: #94a3b8; font-size: 0.85rem; margin-top: 5px; }
+
+        /* کانواس */
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            height: 400px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        canvas {
+            border-radius: 50%;
+            box-shadow: 0 0 50px rgba(139, 92, 246, 0.2);
+        }
+
+        /* کنترل‌ها */
+        .controls {
+            width: 100%;
+            max-width: 400px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .value-display {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .value-display span { color: #a78bfa; }
+
+        /* لغزنده سفارشی */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+            margin-bottom: 15px;
+        }
+        
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px; width: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #a78bfa, #3b82f6);
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.8);
+            margin-top: -8px;
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 8px;
+            cursor: pointer;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+        }
+
+        .pi-value {
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+            color: #60a5fa;
+            background: rgba(0,0,0,0.3);
+            padding: 10px;
+            border-radius: 10px;
+            direction: ltr;
+            word-break: break-all;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>مصورسازی دقت \(\pi\)</h1>
+        <p>با افزایش تعداد اضلاع، شکل به یک دایره کامل تبدیل می‌شود.</p>
+    </div>
+
+    <div class="canvas-container">
+        <canvas id="shapeCanvas" width="400" height="400"></canvas>
+    </div>
+
+    <div class="controls">
+        <div class="value-display">
+            <div>تعداد اضلاع: <span id="sidesLabel">3</span></div>
+            <div>دقت \(\pi\): <span id="precisionLabel">1</span> رقم</div>
+        </div>
+        
+        <!-- لغزنده از 3 ضلع تا 500 ضلع -->
+        <input type="range" id="sidesSlider" min="3" max="500" value="3" step="1">
+        
+        <div class="pi-value" id="piValue">
+            \(\pi \approx\) 2.598
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('shapeCanvas');
+        const ctx = canvas.getContext('2d');
+        const slider = document.getElementById('sidesSlider');
+        const sidesLabel = document.getElementById('sidesLabel');
+        const precisionLabel = document.getElementById('precisionLabel');
+        const piValue = document.getElementById('piValue');
+
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+        const radius = 160;
+
+        function drawPolygon(sides) {
+            // پاک کردن صفحه
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // ۱. کشیدن دایره کامل (پس زمینه محو)
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // ۲. کشیدن چند ضلعی (شکل دقیق بر اساس تقریب پی)
+            ctx.beginPath();
+            for (let i = 0; i <= sides; i++) {
+                // محاسبه زاویه با استفاده از عدد پی واقعی برای کشیدن شکل
+                const angle = (i / sides) * 2 * Math.PI;
+                const x = centerX + radius * Math.cos(angle);
+                const y = centerY + radius * Math.sin(angle);
+
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            
+            // استایل خطوط
+            ctx.closePath();
+            ctx.strokeStyle = '#a78bfa';
+            ctx.lineWidth = 2;
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = '#8b5cf6';
+            ctx.stroke();
+
+            // کشیدن خطوط از مرکز به گوشه‌ها (برای نشان دادن مثلث‌های تشکیل‌دهنده)
+            if (sides <= 20) {
+                ctx.shadowBlur = 0;
+                ctx.strokeStyle = 'rgba(139, 92, 246, 0.3)';
+                ctx.lineWidth = 1;
+                for (let i = 0; i < sides; i++) {
+                    const angle = (i / sides) * 2 * Math.PI;
+                    const x = centerX + radius * Math.cos(angle);
+                    const y = centerY + radius * Math.sin(angle);
+                    ctx.beginPath();
+                    ctx.moveTo(centerX, centerY);
+                    ctx.lineTo(x, y);
+                    ctx.stroke();
+                }
+            }
+
+            // ۳. محاسبه عدد پی تقریبی با فرمول ریاضی (N * sin(pi/N))
+            // هرچه N بیشتر شود، این عدد به 3.14159 نزدیکتر می‌شود
+            let approxPi = sides * Math.sin(Math.PI / sides);
+
+            // نمایش عدد پی با دقت مناسب
+            piValue.innerHTML = `π ≈ ${approxPi.toFixed(4)}`;
+            
+            // محاسبه تعداد ارقام دقیق (برای نمایش به کاربر)
+            let precision = 1;
+            if (sides > 6) precision = 2;
+            if (sides > 12) precision = 3;
+            if (sides > 24) precision = 4;
+            if (sides > 48) precision = 5;
+            if (sides > 96) precision = 6;
+            if (sides > 192) precision = 7;
+            
+            precisionLabel.innerText = precision;
+        }
+
+        // رویداد حرکت لغزنده
+        slider.addEventListener('input', function() {
+            let sides = parseInt(this.value);
+            sidesLabel.innerText = sides;
+            drawPolygon(sides);
+        });
+
+        // رسم اولیه
+        drawPolygon(3);
+    </script>
+</body>
+</html>
