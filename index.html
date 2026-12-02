@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مجموعه میمر ها | نسخه پریمیوم</title>
+    <title>باشگاه میمر ها | نسخه پریمیوم</title>
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
     
     <style>
@@ -27,7 +27,6 @@
             position: relative;
         }
 
-        /* پس‌زمینه متحرک */
         .bg-glow {
             position: fixed; border-radius: 50%; filter: blur(120px); z-index: -1;
             opacity: 0.5; animation: float 15s infinite ease-in-out alternate;
@@ -41,7 +40,6 @@
             100% { transform: translate(-40px, 50px) scale(1.15); }
         }
 
-        /* هدر */
         header { 
             display: flex; justify-content: space-between; align-items: center; 
             padding: 20px; background: rgba(3, 3, 8, 0.8); backdrop-filter: blur(20px);
@@ -51,7 +49,6 @@
         .menu-btn { background: none; border: none; color: #fff; font-size: 1.8rem; cursor: pointer; transition: 0.3s; }
         .menu-btn:hover { color: var(--primary); transform: scale(1.1); }
 
-        /* منوی کناری */
         .side-menu { 
             position: fixed; top: 0; right: -300px; width: 300px; height: 100%; 
             background: rgba(15, 23, 42, 0.98); backdrop-filter: blur(25px); 
@@ -71,12 +68,10 @@
         .overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); z-index: 999; display: none; opacity: 0; transition: 0.3s;}
         .overlay.active { display: block; opacity: 1; }
 
-        /* محتوا */
         main { padding: 20px; display: none; animation: fadeIn 0.5s ease; max-width: 800px; margin: 0 auto; }
         main.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* هیرو کارت */
         .hero-card {
             background: linear-gradient(145deg, rgba(139, 92, 246, 0.12), rgba(59, 130, 246, 0.05));
             border: 1px solid rgba(139, 92, 246, 0.2);
@@ -91,7 +86,6 @@
         }
         .hero-card p { font-size: 1.1rem; line-height: 1.9; color: var(--text-muted); }
 
-        /* جستجو */
         .controls { display: flex; gap: 10px; margin-bottom: 25px; }
         .search-box { 
             flex: 1; padding: 15px 20px; border-radius: 16px; border: 1px solid var(--glass-border); 
@@ -107,7 +101,6 @@
         }
         .sort-box option { background: #0f172a; }
 
-        /* کارت های کانال */
         .channel-card { 
             display: flex; align-items: center; justify-content: space-between; 
             background: var(--glass-bg); border: 1px solid var(--glass-border); 
@@ -132,7 +125,6 @@
         }
         .join-btn:hover { transform: scale(1.05); box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6); }
 
-        /* دکمه‌های پایین */
         .bottom-actions { display: flex; gap: 15px; margin-top: 35px; margin-bottom: 20px; }
         .action-btn {
             flex: 1; text-align: center; padding: 16px; border-radius: 16px; 
@@ -166,7 +158,6 @@
         }
         footer strong { color: #a78bfa; }
 
-        /* 🎵 پلیر موزیک گرافیکی (نسخه جدید) */
         .music-player { 
             position: fixed; bottom: 20px; left: 20px; 
             background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(20px); 
@@ -185,12 +176,10 @@
     </style>
 </head>
 <body>
-    <!-- پس زمینه‌ها -->
     <div class="bg-glow glow-1"></div>
     <div class="bg-glow glow-2"></div>
     <div class="bg-glow glow-3"></div>
 
-    <!-- 🎵 پلیر موزیک -->
     <audio id="bgMusic" loop><source src="music.mp3" type="audio/mpeg"></audio>
     <div class="music-player" onclick="toggleMusic()">
         <div class="music-icon" id="musicIcon">▶️</div>
@@ -200,33 +189,30 @@
         </div>
     </div>
 
-    <!-- هدر -->
     <header>
-        <div class="logo">مجموعه میمر ها</div>
+        <div class="logo">باشگاه میمر ها</div>
         <button class="menu-btn" onclick="toggleMenu()">☰</button>
     </header>
     <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
 
-    <!-- منوی کناری -->
     <nav class="side-menu" id="sideMenu">
         <h2>منوی سایت</h2>
         <a href="#" onclick="showPage('home')">🏠 خانه</a>
         <a href="#" onclick="showPage('about')">👥 آشنایی با ما</a>
         <a href="#" onclick="showPage('ads')">📢 تعرفه تبلیغات</a>
-        <a href="https://www.rubika.ir/memers_collection" target="_blank">✈️ کانال ما</a>
+        <a href="https://www.rubika.ir/memers_club" target="_blank">✈️ کانال ما</a>
         <a href="https://www.rubika.ir/sonofheydar" target="_blank">👨‍💻 ارتباط با مالک</a>
-        <a href="#" onclick="showPage('register')">📝 ثبت نام در مجموعه</a>
+        <a href="#" onclick="showPage('register')">📝 ثبت نام در باشگاه</a>
     </nav>
 
-    <!-- صفحه اصلی -->
     <main id="home" class="view-section active">
         <div class="hero-card">
-            <h2>مجموعه میمر ها</h2>
+            <h2>باشگاه میمر ها</h2>
             <p>فضایی برا شما تا با خیالت راحت به بهترین چنل های میم روبیکا دسترسی داشته باشید.</p>
         </div>
 
         <div class="controls">
-            <input type="text" id="searchInput" class="search-box" placeholder="جستجوی کانال در مجموعه...">
+            <input type="text" id="searchInput" class="search-box" placeholder="جستجوی کانال در باشگاه...">
             <select id="sortSelect" class="sort-box">
                 <option value="name-asc">الف تا ی</option>
                 <option value="name-desc">ی تا الف</option>
@@ -259,36 +245,33 @@
 
         <div class="bottom-actions">
             <a href="https://www.rubika.ir/sonofheydar" target="_blank" class="action-btn contact">ارتباط با مالک</a>
-            <a href="#" onclick="showPage('register')" class="action-btn register">ثبت نام در مجموعه</a>
+            <a href="#" onclick="showPage('register')" class="action-btn register">ثبت نام در باشگاه</a>
         </div>
     </main>
 
-    <!-- آشنایی با ما -->
     <main id="about" class="view-section">
         <button class="back-btn" onclick="showPage('home')">⬅️ بازگشت به خانه</button>
         <div class="page-content">
             <h2>آشنایی با ما</h2>
-            <p>مجموعه میمر ها با هدف دستیابی شما به چنل های میم برتر روبیکا تشکیل شده. شما میتونین در چنل های حاضر در مجموعه عضو شین و نهایت سرگرمی رو ببرید.</p>
+            <p>باشگاه میمر ها با هدف دستیابی شما به چنل های میم برتر روبیکا تشکیل شده. شما میتونین در چنل های حاضر در باشگاه عضو شین و نهایت سرگرمی رو ببرید.</p>
         </div>
     </main>
 
-    <!-- تعرفه تبلیغات -->
     <main id="ads" class="view-section">
         <button class="back-btn" onclick="showPage('home')">⬅️ بازگشت به خانه</button>
         <div class="page-content">
             <h2>تعرفه تبلیغات</h2>
-            <p>جهت خرید تبلیغات بصرفه و با کیفیت در کانال‌های مجموعه، وارد لینک زیر شوید.</p>
+            <p>جهت خرید تبلیغات بصرفه و با کیفیت در کانال‌های باشگاه، وارد لینک زیر شوید.</p>
             <br>
             <a href="https://www.rubika.ir/meme__ads" target="_blank" style="color: #a78bfa; font-weight: bold; text-decoration: underline;">ورود به کانال تبلیغات</a>
         </div>
     </main>
 
-    <!-- ثبت نام در مجموعه -->
     <main id="register" class="view-section">
         <button class="back-btn" onclick="showPage('home')">⬅️ بازگشت به خانه</button>
         <div class="page-content">
-            <h2>ثبت نام در مجموعه</h2>
-            <p>جهت رشد و پیشرفت سریع کانالتون، در مجموعه ما ثبت نام کنید و شاهد ارتقا سطح کانال خود باشید.</p>
+            <h2>ثبت نام در باشگاه</h2>
+            <p>جهت رشد و پیشرفت سریع کانالتون، در باشگاه ما ثبت نام کنید و شاهد ارتقا سطح کانال خود باشید.</p>
             <br>
             <p>برای ثبت نام و هماهنگی، به آیدی مالک پیام دهید:</p>
             <a href="https://www.rubika.ir/sonofheydar" target="_blank" style="color: #a78bfa; font-weight: bold; text-decoration: underline;">ارتباط با مالک (sonofheydar@)</a>
@@ -296,8 +279,8 @@
     </main>
 
     <footer>
-        تمامی حقوق مادی و معنوی این سایت متعلق به <strong>مجموعه میمر ها</strong> می‌باشد. © ۱۴۰۵<br>
-        آیدی مجموعه: <strong>@memers_collection</strong>
+        تمامی حقوق مادی و معنوی این سایت متعلق به <strong>باشگاه میمر ها</strong> می‌باشد. © ۱۴۰۵<br>
+        آیدی باشگاه: <strong>@memers_club</strong>
     </footer>
 
     <script>
@@ -328,7 +311,6 @@
             list.innerHTML = ''; cards.forEach(card => list.appendChild(card));
         });
         
-        // اسکریپت جدید برای پلیر گرافیکی
         const music = document.getElementById('bgMusic');
         const musicIcon = document.getElementById('musicIcon');
         let isPlaying = false;
