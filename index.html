@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مجموعه میمر ها | نسخه پریمیوم</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    
+    <style>
+        :root {
+            --bg-color: #030308;
+            --glass-bg: rgba(255, 255, 255, 0.04);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --primary: #8b5cf6;
+            --secondary: #3b82f6;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Vazirmatn', sans-serif; }
+        
+        body {
+            background-color: var(--bg-color);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* پس‌زمینه متحرک */
+        .bg-glow {
+            position: fixed; border-radius: 50%; filter: blur(120px); z-index: -1;
+            opacity: 0.5; animation: float 15s infinite ease-in-out alternate;
+        }
+        .glow-1 { width: 400px; height: 400px; background: #4c1d95; top: -150px; right: -150px; }
+        .glow-2 { width: 350px; height: 350px; background: #1e3a8a; bottom: 0; left: -100px; animation-delay: -5s; }
+        .glow-3 { width: 300px; height: 300px; background: #047857; top: 40%; right: 10%; animation-delay: -10s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(-40px, 50px) scale(1.15); }
+        }
+
+        /* هدر */
+        header { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 20px; background: rgba(3, 3, 8, 0.8); backdrop-filter: blur(20px);
+            position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--glass-border);
+        }
+        .logo { font-size: 1.4rem; font-weight: 900; background: linear-gradient(to right, #a78bfa, #60a5fa, #34d399); -webkit-background-clip: text; color: transparent; letter-spacing: 0.5px;}
+        .menu-btn { background: none; border: none; color: #fff; font-size: 1.8rem; cursor: pointer; transition: 0.3s; }
+        .menu-btn:hover { color: var(--primary); transform: scale(1.1); }
+
+        /* منوی کناری */
+        .side-menu { 
+            position: fixed; top: 0; right: -300px; width: 300px; height: 100%; 
+            background: rgba(15, 23, 42, 0.98); backdrop-filter: blur(25px); 
+            z-index: 1000; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); padding: 30px 20px; 
+            border-left: 1px solid var(--glass-border); display: flex; flex-direction: column; gap: 12px;
+            overflow-y: auto;
+        }
+        .side-menu.open { right: 0; }
+        .side-menu h2 { color: #a78bfa; margin-bottom: 10px; font-size: 1.4rem; font-weight: 800; }
+        .side-menu a { 
+            color: #cbd5e1; text-decoration: none; padding: 14px 18px; border-radius: 14px; 
+            transition: 0.3s; display: flex; align-items: center; gap: 12px; font-weight: 600;
+            background: rgba(255,255,255,0.02); border: 1px solid transparent;
+        }
+        .side-menu a:hover { background: rgba(139, 92, 246, 0.15); color: #fff; border-color: rgba(139, 92, 246, 0.4); transform: translateX(-5px); }
+        
+        .overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); z-index: 999; display: none; opacity: 0; transition: 0.3s;}
+        .overlay.active { display: block; opacity: 1; }
+
+        /* محتوا */
+        main { padding: 20px; display: none; animation: fadeIn 0.5s ease; max-width: 800px; margin: 0 auto; }
+        main.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* هیرو کارت */
+        .hero-card {
+            background: linear-gradient(145deg, rgba(139, 92, 246, 0.12), rgba(59, 130, 246, 0.05));
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 24px; padding: 35px 20px; text-align: center;
+            margin-bottom: 30px; box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+            backdrop-filter: blur(20px);
+        }
+        .hero-card h2 {
+            font-size: 2rem; margin-bottom: 15px;
+            background: linear-gradient(to right, #fff, #a78bfa);
+            -webkit-background-clip: text; color: transparent;
+        }
+        .hero-card p { font-size: 1.1rem; line-height: 1.9; color: var(--text-muted); }
+
+        /* جستجو */
+        .controls { display: flex; gap: 10px; margin-bottom: 25px; }
+        .search-box { 
+            flex: 1; padding: 15px 20px; border-radius: 16px; border: 1px solid var(--glass-border); 
+            background: var(--glass-bg); color: #fff; outline: none; font-family: inherit; 
+            transition: 0.3s; backdrop-filter: blur(10px); font-size: 1rem;
+        }
+        .search-box:focus { border-color: var(--primary); box-shadow: 0 0 20px rgba(139, 92, 246, 0.2); }
+        .search-box::placeholder { color: var(--text-muted); }
+        .sort-box { 
+            padding: 15px; border-radius: 16px; border: 1px solid var(--glass-border); 
+            background: var(--glass-bg); color: #fff; outline: none; font-family: inherit;
+            backdrop-filter: blur(10px); cursor: pointer;
+        }
+        .sort-box option { background: #0f172a; }
+
+        /* کارت های کانال */
+        .channel-card { 
+            display: flex; align-items: center; justify-content: space-between; 
+            background: var(--glass-bg); border: 1px solid var(--glass-border); 
+            border-radius: 20px; padding: 18px 20px; margin-bottom: 15px; 
+            backdrop-filter: blur(15px); transition: 0.3s; box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .channel-card:hover { background: rgba(255, 255, 255, 0.07); transform: translateY(-4px); box-shadow: 0 8px 25px rgba(139, 92, 246, 0.2); border-color: rgba(139, 92, 246, 0.4);}
+        .channel-info { display: flex; align-items: center; gap: 15px; }
+        
+        .channel-img { 
+            width: 70px; height: 70px; border-radius: 18px; object-fit: cover; 
+            border: 2px solid rgba(139, 92, 246, 0.5); box-shadow: 0 0 15px rgba(139, 92, 246, 0.3);
+        }
+        
+        .channel-name { font-size: 1.2rem; font-weight: 800; color: #f1f5f9; }
+        
+        .join-btn { 
+            background: linear-gradient(135deg, var(--primary), var(--secondary)); 
+            color: white; padding: 12px 28px; border: none; border-radius: 14px; 
+            cursor: pointer; text-decoration: none; font-size: 0.95rem; font-weight: bold;
+            transition: 0.3s; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        }
+        .join-btn:hover { transform: scale(1.05); box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6); }
+
+        /* دکمه‌های پایین */
+        .bottom-actions { display: flex; gap: 15px; margin-top: 35px; margin-bottom: 20px; }
+        .action-btn {
+            flex: 1; text-align: center; padding: 16px; border-radius: 16px; 
+            text-decoration: none; font-weight: bold; transition: 0.3s; 
+            backdrop-filter: blur(10px); border: 1px solid var(--glass-border);
+            font-size: 1rem;
+        }
+        .action-btn.contact { background: rgba(59, 130, 246, 0.1); color: #60a5fa; border-color: rgba(59, 130, 246, 0.3); }
+        .action-btn.contact:hover { background: rgba(59, 130, 246, 0.2); transform: translateY(-3px); }
+        .action-btn.register { background: rgba(139, 92, 246, 0.1); color: #a78bfa; border-color: rgba(139, 92, 246, 0.3); }
+        .action-btn.register:hover { background: rgba(139, 92, 246, 0.2); transform: translateY(-3px); }
+
+        .back-btn { 
+            background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); 
+            color: #fff; padding: 12px 22px; border-radius: 14px; cursor: pointer; 
+            margin-bottom: 25px; font-family: inherit; font-weight: bold; transition: 0.3s;
+            display: inline-flex; align-items: center; gap: 8px;
+        }
+        .back-btn:hover { background: rgba(255,255,255,0.1); }
+        
+        .page-content { 
+            background: var(--glass-bg); padding: 30px; border-radius: 20px; 
+            backdrop-filter: blur(15px); border: 1px solid var(--glass-border); 
+            line-height: 2.2; font-size: 1.1rem; color: #e2e8f0;
+        }
+        .page-content h2 { color: #a78bfa; margin-bottom: 20px; }
+
+        footer { 
+            text-align: center; padding: 30px 20px; font-size: 0.9rem; color: #64748b; 
+            margin-top: 50px; border-top: 1px solid var(--glass-border); line-height: 2;
+        }
+        footer strong { color: #a78bfa; }
+
+        /* 🎵 پلیر موزیک گرافیکی (نسخه جدید) */
+        .music-player { 
+            position: fixed; bottom: 20px; left: 20px; 
+            background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(20px); 
+            border: 1px solid rgba(139, 92, 246, 0.4); 
+            border-radius: 50px; padding: 10px 20px 10px 12px; 
+            display: flex; align-items: center; gap: 12px;
+            cursor: pointer; z-index: 1000; 
+            box-shadow: 0 5px 25px rgba(0,0,0,0.6), 0 0 15px rgba(139, 92, 246, 0.2); 
+            transition: 0.3s; border-color: rgba(139, 92, 246, 0.6);
+        }
+        .music-player:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(139, 92, 246, 0.4); }
+        .music-icon { font-size: 1.3rem; background: rgba(139, 92, 246, 0.2); border-radius: 50%; width: 35px; height: 35px; display: flex; justify-content: center; align-items: center; }
+        .music-info { display: flex; flex-direction: column; text-align: right; }
+        .music-title { font-size: 0.75rem; font-weight: 800; color: #f1f5f9; letter-spacing: 0.5px; }
+        .music-song { font-size: 0.7rem; color: #a78bfa; font-weight: 600; direction: ltr; text-align: left; margin-top: 2px; }
+    </style>
+</head>
+<body>
+    <!-- پس زمینه‌ها -->
+    <div class="bg-glow glow-1"></div>
+    <div class="bg-glow glow-2"></div>
+    <div class="bg-glow glow-3"></div>
+
+    <!-- 🎵 پلیر موزیک -->
+    <audio id="bgMusic" loop><source src="music.mp3" type="audio/mpeg"></audio>
+    <div class="music-player" onclick="toggleMusic()">
+        <div class="music-icon" id="musicIcon">▶️</div>
+        <div class="music-info">
+            <div class="music-title">پخش موسیقی پس زمینه</div>
+            <div class="music-song">Roi, instrumental</div>
+        </div>
+    </div>
+
+    <!-- هدر -->
+    <header>
+        <div class="logo">مجموعه میمر ها</div>
+        <button class="menu-btn" onclick="toggleMenu()">☰</button>
+    </header>
+    <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+    <!-- منوی کناری -->
+    <nav class="side-menu" id="sideMenu">
+        <h2>منوی سایت</h2>
+        <a href="#" onclick="showPage('home')">🏠 خانه</a>
+        <a href="#" onclick="showPage('about')">👥 آشنایی با ما</a>
+        <a href="#" onclick="showPage('ads')">📢 تعرفه تبلیغات</a>
+        <a href="https://www.rubika.ir/memers_collection" target="_blank">✈️ کانال ما</a>
+        <a href="https://www.rubika.ir/sonofheydar" target="_blank">👨‍💻 ارتباط با مالک</a>
+        <a href="#" onclick="showPage('register')">📝 ثبت نام در مجموعه</a>
+    </nav>
+
+    <!-- صفحه اصلی -->
+    <main id="home" class="view-section active">
+        <div class="hero-card">
+            <h2>مجموعه میمر ها</h2>
+            <p>فضایی برا شما تا با خیالت راحت به بهترین چنل های میم روبیکا دسترسی داشته باشید.</p>
+        </div>
+
+        <div class="controls">
+            <input type="text" id="searchInput" class="search-box" placeholder="جستجوی کانال در مجموعه...">
+            <select id="sortSelect" class="sort-box">
+                <option value="name-asc">الف تا ی</option>
+                <option value="name-desc">ی تا الف</option>
+            </select>
+        </div>
+
+        <div id="channelsList">
+            <div class="channel-card" data-name="کاپیتان میم">
+                <div class="channel-info">
+                    <img src="captain.png" alt="Captain" class="channel-img">
+                    <div class="channel-name">کاپیتان میم</div>
+                </div>
+                <a href="https://www.rubika.ir/mrcaptain_meme" target="_blank" class="join-btn">عضویت</a>
+            </div>
+            <div class="channel-card" data-name="هازارد میم">
+                <div class="channel-info">
+                    <img src="hazard.png" alt="Hazard" class="channel-img">
+                    <div class="channel-name">هازارد میم</div>
+                </div>
+                <a href="https://www.rubika.ir/hazard_meme" target="_blank" class="join-btn">عضویت</a>
+            </div>
+            <div class="channel-card" data-name="بکرومز میم">
+                <div class="channel-info">
+                    <img src="bakaroms.png" alt="Bakaroms" class="channel-img">
+                    <div class="channel-name">بکرومز میم</div>
+                </div>
+                <a href="https://www.rubika.ir/bakaroms_meme" target="_blank" class="join-btn">عضویت</a>
+            </div>
+        </div>
+
+        <div class="bottom-actions">
+            <a href="https://www.rubika.ir/sonofheydar" target="_blank" class="action-btn contact">ارتباط با مالک</a>
+            <a href="#" onclick="showPage('register')" class="action-btn register">ثبت نام در مجموعه</a>
+        </div>
+    </main>
+
+    <!-- آشنایی با ما -->
+    <main id="about" class="view-section">
+        <button class="back-btn" onclick="showPage('home')">⬅️ بازگشت به خانه</button>
+        <div class="page-content">
+            <h2>آشنایی با ما</h2>
+            <p>مجموعه میمر ها با هدف دستیابی شما به چنل های میم برتر روبیکا تشکیل شده. شما میتونین در چنل های حاضر در مجموعه عضو شین و نهایت سرگرمی رو ببرید.</p>
+        </div>
+    </main>
+
+    <!-- تعرفه تبلیغات -->
+    <main id="ads" class="view-section">
+        <button class="back-btn" onclick="showPage('home')">⬅️ بازگشت به خانه</button>
+        <div class="page-content">
+            <h2>تعرفه تبلیغات</h2>
+            <p>جهت خرید تبلیغات بصرفه و با کیفیت در کانال‌های مجموعه، وارد لینک زیر شوید.</p>
+            <br>
+            <a href="https://www.rubika.ir/meme__ads" target="_blank" style="color: #a78bfa; font-weight: bold; text-decoration: underline;">ورود به کانال تبلیغات</a>
+        </div>
+    </main>
+
+    <!-- ثبت نام در مجموعه -->
+    <main id="register" class="view-section">
+        <button class="back-btn" onclick="showPage('home')">⬅️ بازگشت به خانه</button>
+        <div class="page-content">
+            <h2>ثبت نام در مجموعه</h2>
+            <p>جهت رشد و پیشرفت سریع کانالتون، در مجموعه ما ثبت نام کنید و شاهد ارتقا سطح کانال خود باشید.</p>
+            <br>
+            <p>برای ثبت نام و هماهنگی، به آیدی مالک پیام دهید:</p>
+            <a href="https://www.rubika.ir/sonofheydar" target="_blank" style="color: #a78bfa; font-weight: bold; text-decoration: underline;">ارتباط با مالک (sonofheydar@)</a>
+        </div>
+    </main>
+
+    <footer>
+        تمامی حقوق مادی و معنوی این سایت متعلق به <strong>مجموعه میمر ها</strong> می‌باشد. © ۱۴۰۵<br>
+        آیدی مجموعه: <strong>@memers_collection</strong>
+    </footer>
+
+    <script>
+        function toggleMenu() {
+            document.getElementById('sideMenu').classList.toggle('open');
+            document.getElementById('overlay').classList.toggle('active');
+        }
+        function showPage(pageId) {
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            toggleMenu();
+            window.scrollTo(0,0);
+        }
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const searchText = e.target.value.toLowerCase();
+            document.querySelectorAll('.channel-card').forEach(card => {
+                const name = card.getAttribute('data-name').toLowerCase();
+                card.style.display = name.includes(searchText) ? 'flex' : 'none';
+            });
+        });
+        document.getElementById('sortSelect').addEventListener('change', function(e) {
+            const list = document.getElementById('channelsList');
+            const cards = Array.from(list.getElementsByClassName('channel-card'));
+            cards.sort((a, b) => {
+                const nameA = a.getAttribute('data-name'), nameB = b.getAttribute('data-name');
+                return e.target.value === 'name-asc' ? nameA.localeCompare(nameB, 'fa') : nameB.localeCompare(nameA, 'fa');
+            });
+            list.innerHTML = ''; cards.forEach(card => list.appendChild(card));
+        });
+        
+        // اسکریپت جدید برای پلیر گرافیکی
+        const music = document.getElementById('bgMusic');
+        const musicIcon = document.getElementById('musicIcon');
+        let isPlaying = false;
+        
+        function toggleMusic() {
+            if (isPlaying) { 
+                music.pause(); 
+                musicIcon.innerText = '▶️'; 
+            } else { 
+                music.play(); 
+                musicIcon.innerText = '⏸️'; 
+            }
+            isPlaying = !isPlaying;
+        }
+    </script>
+</body>
+</html>
