@@ -47,8 +47,7 @@
         }
         .logo { font-size: 1.4rem; font-weight: 900; background: linear-gradient(to right, #a78bfa, #60a5fa, #34d399); -webkit-background-clip: text; color: transparent; letter-spacing: 0.5px;}
         .menu-btn { background: none; border: none; color: #fff; font-size: 1.8rem; cursor: pointer; transition: 0.3s; }
-        .menu-btn:hover { color: var(--primary); transform: scale(1.1); }
-
+        
         .side-menu { 
             position: fixed; top: 0; right: -300px; width: 300px; height: 100%; 
             background: rgba(15, 23, 42, 0.98); backdrop-filter: blur(25px); 
@@ -203,6 +202,8 @@
         <a href="https://www.rubika.ir/memers_club" target="_blank">✈️ کانال ما</a>
         <a href="https://www.rubika.ir/sonofheydar" target="_blank">👨‍💻 ارتباط با مالک</a>
         <a href="#" onclick="showPage('register')">📝 ثبت نام در باشگاه</a>
+        <a href="ludo.html">🎲 بازی منچ ۳بعدی</a>
+        <a href="pi-visualizer.html">📐 مصورسازی دقت عدد پی</a>
     </nav>
 
     <main id="home" class="view-section active">
@@ -219,27 +220,55 @@
             </select>
         </div>
 
+        <!-- لیست کانال ها با رتبه بندی -->
         <div id="channelsList">
-            <div class="channel-card" data-name="کاپیتان میم">
+            <!-- رتبه ۱ -->
+            <div class="channel-card" data-name="سیگما فانک">
                 <div class="channel-info">
-                    <img src="captain.png" alt="Captain" class="channel-img">
-                    <div class="channel-name">کاپیتان میم</div>
+                    <img src="sigma.png" alt="Sigma" class="channel-img">
+                    <div class="channel-name">سیگما فانک <span style="font-size: 0.85rem; color: #fbbf24; margin-right: 5px;">(رتبه ۱)</span></div>
                 </div>
-                <a href="https://www.rubika.ir/mrcaptain_meme" target="_blank" class="join-btn">عضویت</a>
+                <a href="https://rubika.ir/fankip1212" target="_blank" class="join-btn">عضویت</a>
             </div>
-            <div class="channel-card" data-name="هازارد میم">
-                <div class="channel-info">
-                    <img src="hazard.png" alt="Hazard" class="channel-img">
-                    <div class="channel-name">هازارد میم</div>
-                </div>
-                <a href="https://www.rubika.ir/hazard_meme" target="_blank" class="join-btn">عضویت</a>
-            </div>
+            <!-- رتبه ۲ -->
             <div class="channel-card" data-name="بکرومز میم">
                 <div class="channel-info">
                     <img src="bakaroms.png" alt="Bakaroms" class="channel-img">
-                    <div class="channel-name">بکرومز میم</div>
+                    <div class="channel-name">بکرومز میم <span style="font-size: 0.85rem; color: #a78bfa; margin-right: 5px;">(رتبه ۲)</span></div>
                 </div>
-                <a href="https://www.rubika.ir/bakaroms_meme" target="_blank" class="join-btn">عضویت</a>
+                <a href="https://rubika.ir/bakaroms_meme" target="_blank" class="join-btn">عضویت</a>
+            </div>
+            <!-- رتبه ۳ -->
+            <div class="channel-card" data-name="سرهنگ میم">
+                <div class="channel-info">
+                    <img src="sarhang.png" alt="Sarhang" class="channel-img">
+                    <div class="channel-name">سرهنگ میم <span style="font-size: 0.85rem; color: #94a3b8; margin-right: 5px;">(رتبه ۳)</span></div>
+                </div>
+                <a href="https://rubika.ir/sarhangmemes" target="_blank" class="join-btn">عضویت</a>
+            </div>
+            <!-- رتبه ۴ -->
+            <div class="channel-card" data-name="کاپیتان میم">
+                <div class="channel-info">
+                    <img src="captain.png" alt="Captain" class="channel-img">
+                    <div class="channel-name">کاپیتان میم <span style="font-size: 0.85rem; color: #64748b; margin-right: 5px;">(رتبه ۴)</span></div>
+                </div>
+                <a href="https://rubika.ir/mrcaptain_meme" target="_blank" class="join-btn">عضویت</a>
+            </div>
+            <!-- رتبه ۵ -->
+            <div class="channel-card" data-name="هازارد میم">
+                <div class="channel-info">
+                    <img src="hazard.png" alt="Hazard" class="channel-img">
+                    <div class="channel-name">هازارد میم <span style="font-size: 0.85rem; color: #64748b; margin-right: 5px;">(رتبه ۵)</span></div>
+                </div>
+                <a href="https://rubika.ir/hazard_meme" target="_blank" class="join-btn">عضویت</a>
+            </div>
+            <!-- رتبه ۶ -->
+            <div class="channel-card" data-name="فسیل میم">
+                <div class="channel-info">
+                    <img src="fosil.png" alt="Fosil" class="channel-img">
+                    <div class="channel-name">فسیل میم <span style="font-size: 0.85rem; color: #64748b; margin-right: 5px;">(رتبه ۶)</span></div>
+                </div>
+                <a href="https://rubika.ir/MEME_Foseal12" target="_blank" class="join-btn">عضویت</a>
             </div>
         </div>
 
